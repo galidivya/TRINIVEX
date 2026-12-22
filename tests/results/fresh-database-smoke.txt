@@ -1,0 +1,11 @@
+PASS /api/health: online
+PASS built UI asset /assets/index-CGZLz6Fu.js
+PASS built UI asset /assets/index-BrprwdWw.css
+PASS fresh seed users: 14
+PASS fresh seed subjects: 5
+PASS fresh seed concepts: 20
+PASS fresh seed questions: 142
+PASS fresh seed misconceptions: 40
+PASS SQLite integrity and foreign keys
+PASS student demo login
+PASS teacher demo login

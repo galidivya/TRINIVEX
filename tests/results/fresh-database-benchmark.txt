@@ -1,0 +1,39 @@
+{
+  "available": true,
+  "dataset": "Synthetic demonstration histories, not real-learner validation.",
+  "prediction": {
+    "students": 12,
+    "responses": 344,
+    "method": "Leave-one-student-out; training-fold prevalence baseline; BKT uses recorded prior history",
+    "baseline": {
+      "accuracy": 0.6105,
+      "brier": 0.247
+    },
+    "bkt": {
+      "accuracy": 0.5669,
+      "brier": 0.2295
+    },
+    "logistic_regression": {
+      "accuracy": 0.6541,
+      "brier": 0.2243
+    }
+  },
+  "selection": {
+    "students": 11,
+    "budget": 4,
+    "random_trials": 20,
+    "strange": {
+      "accuracy": 0.4839,
+      "brier": 0.252,
+      "mean_entropy_reduction_bits": 0.6081,
+      "heldout_responses": 217
+    },
+    "random": {
+      "accuracy": 0.4924,
+      "brier": 0.2493,
+      "mean_entropy_reduction_bits": 0.4981
+    },
+    "method": "Fixed disjoint query/held-out items; same Easy tier and budget; replay of ranking only (not full learning/remediation). Random averaged across 20 seeds."
+  },
+  "limitation": "Recorded outcomes are observational/synthetic; not a real intervention trial or proof of learning gains. No superiority is assumed."
+}

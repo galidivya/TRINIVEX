@@ -1,0 +1,11 @@
+PASS registration/onboarding and Not Assessed dashboard
+PASS subject selection, filtered topics and explicit foundational start
+PASS two correct easy responses progress to medium on same topic
+PASS wrong response, same-topic foundation screen and refresh persistence
+PASS switch subjects during remediation; exact review and pending question restored
+PASS confirmation gate and 2-answer guided recovery
+PASS manual switching restores concept-specific difficulty and pending question
+PASS logout/login resumes exact active topic
+PASS dashboard subject shortcut and saved subject resume
+PASS STARK, LOKI, STRANGE, Analytics and educator pages
+BROWSER E2E PASSED: no uncaught browser errors or failed API responses

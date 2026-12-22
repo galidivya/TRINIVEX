@@ -1,0 +1,22 @@
+test_calibration_and_benchmark_transparency (__main__.AdaptiveTests.test_calibration_and_benchmark_transparency) ... ok
+test_distinct_transfer_evidence_only_resolves_target (__main__.AdaptiveTests.test_distinct_transfer_evidence_only_resolves_target) ... ok
+test_engine_hard_filters_even_when_tier_exhausted (__main__.AdaptiveTests.test_engine_hard_filters_even_when_tier_exhausted) ... ok
+test_invalid_delivery_and_permissions (__main__.AdaptiveTests.test_invalid_delivery_and_permissions) ... ok
+test_logout_restart_and_resume (__main__.AdaptiveTests.test_logout_restart_and_resume) ... ok
+test_mandatory_review_at_session_goal_and_completion (__main__.AdaptiveTests.test_mandatory_review_at_session_goal_and_completion) ... ok
+test_migration_preserves_original_rows_and_is_idempotent (__main__.AdaptiveTests.test_migration_preserves_original_rows_and_is_idempotent) ... ok
+test_new_student_unassessed_everywhere (__main__.AdaptiveTests.test_new_student_unassessed_everywhere) ... ok
+test_paused_topic_outlives_session_completion (__main__.AdaptiveTests.test_paused_topic_outlives_session_completion) ... ok
+test_privacy_teacher_roster_and_registration (__main__.AdaptiveTests.test_privacy_teacher_roster_and_registration) ... ok
+test_remediation_gate_wrong_repeat_and_recovery (__main__.AdaptiveTests.test_remediation_gate_wrong_repeat_and_recovery) ... ok
+test_shuffled_delivery_private_stable_and_loki_mapping (__main__.AdaptiveTests.test_shuffled_delivery_private_stable_and_loki_mapping) ... ok
+test_subject_auto_scope_after_mastery_and_switch (__main__.AdaptiveTests.test_subject_auto_scope_after_mastery_and_switch) ... ok
+test_subject_catalog_assessed_only_and_scope_validation (__main__.AdaptiveTests.test_subject_catalog_assessed_only_and_scope_validation) ... ok
+test_subject_switch_restores_pending_remediation_and_topic_states (__main__.AdaptiveTests.test_subject_switch_restores_pending_remediation_and_topic_states) ... ok
+test_switch_preserves_streak_and_mastered_state (__main__.AdaptiveTests.test_switch_preserves_streak_and_mastered_state) ... ok
+test_topic_continuity_and_gradual_progression_auto (__main__.AdaptiveTests.test_topic_continuity_and_gradual_progression_auto) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 16.580s
+
+OK

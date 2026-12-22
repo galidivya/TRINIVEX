@@ -351,9 +351,9 @@ class StarkEngine:
         avg_unc = float(df["uncertainty"].mean())
         readiness = float(df["predicted_p_correct"].mean()) if "predicted_p_correct" in df else overall
 
-        strong = df.sort_values("mastery_prob", ascending=False).head(5).to_dict("records")
-        weak = df.sort_values("mastery_prob", ascending=True).head(5).to_dict("records")
-        uncertain = df.sort_values("uncertainty", ascending=False).head(5).to_dict("records")
+        strong = sorted(assessed_rows, key=lambda row: row["mastery_prob"], reverse=True)[:5]
+        weak = sorted(assessed_rows, key=lambda row: row["mastery_prob"], reverse=False)[:5]
+        uncertain = sorted(assessed_rows, key=lambda row: row["uncertainty"], reverse=True)[:5]
 
         return {
             "overall_mastery": round(overall, 4),

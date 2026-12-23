@@ -14,16 +14,18 @@ import { Brain, Activity, Info, ShieldAlert, Gauge } from 'lucide-react'
 import { api } from '../api'
 import { MetricCard, MasteryBar, EngineBadge, LearningStateBadge, DifficultyBadge } from '../components/UiPrimitives'
 
-export function StarkDashboard() {
+export function StarkDashboard({ studentId }: { studentId?: number }) {
   const [data, setData] = useState<any>(null)
   const [benchmark, setBenchmark] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    api.starkOverview().then(setData).finally(() => setLoading(false))
+    api.starkOverview(studentId).then(setData).catch(err => setError(err.message)).finally(() => setLoading(false))
     api.benchmark().then(setBenchmark).catch(() => {})
   }, [])
 
+  if (error) return <div role="alert" className="glass-panel p-5 text-rose-300">{error}</div>
   if (loading || !data) {
     return <div className="h-64 animate-pulse rounded-2xl border border-sky-400/20 bg-slate-900/60" />
   }

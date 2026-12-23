@@ -39,7 +39,7 @@ const NAV_ITEMS: Array<{
 ]
 
 export function Sidebar({ route, onNavigate, user, onLogout, mobileOpen, onCloseMobile }: SidebarProps) {
-  const visibleItems = NAV_ITEMS.filter((item) => !item.teacherOnly || user.role === 'teacher')
+  const visibleItems = NAV_ITEMS.filter((item) => (!item.teacherOnly || user.role === 'teacher') && !(user.role === 'teacher' && item.id === 'dashboard'))
 
   const sidebarContent = (
     <div className="flex h-full w-68 flex-col border-r border-slate-800/80 bg-[#040918]/95 backdrop-blur-2xl">
@@ -84,7 +84,7 @@ export function Sidebar({ route, onNavigate, user, onLogout, mobileOpen, onClose
                 <Icon className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{item.label}</div>
+                <div className="truncate text-sm font-medium">{user.role === 'teacher' && item.id === 'assessment' ? 'Educator Practice' : item.label}</div>
                 <div className="truncate text-[11px] text-slate-500">{item.sub}</div>
               </div>
             </button>

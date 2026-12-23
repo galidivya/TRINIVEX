@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from './api'
 import { Menu } from 'lucide-react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { Sidebar } from './components/Sidebar'
@@ -17,6 +18,25 @@ function Shell() {
   const { user, loading, logout } = useAuth()
   const [route, setRoute] = useState<PageRoute>(() => sessionStorage.getItem('trinivex_route') === 'assessment' ? 'assessment' : 'dashboard')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [roster, setRoster] = useState<{id: number;name: string}[]>([])
+  const [selectedStudent, setSelectedStudent] = useState<number | undefined>(undefined)
+  const [rosterError, setRosterError] = useState('')
+  const [rosterLoading, setRosterLoading] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    setRoster([]); setSelectedStudent(undefined); setRosterError('')
+    if (user?.role !== 'teacher') { setRosterLoading(false); return }
+    setRosterLoading(true)
+    api.teacherOverview().then(data => {
+      if (!active) return
+      const students = data.students || []
+      setRoster(students)
+      setSelectedStudent(students[0]?.id)
+    }).catch(err => { if(active) setRosterError(err.message) })
+      .finally(() => { if(active) setRosterLoading(false) })
+    return () => { active = false }
+  }, [user?.id, user?.role])
   const [assessmentOpts, setAssessmentOpts] = useState<{ subjectId?: number | null; conceptId?: number | null }>({})
 
   const handleNavigate = (nextRoute: PageRoute, opts?: { subjectId?: number; conceptId?: number }) => {
@@ -75,6 +95,7 @@ function Shell() {
       <main className="lg:pl-68">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {effectiveRoute === 'dashboard' && <StudentDashboard onNavigate={handleNavigate} />}
+          {user.role === 'teacher' && effectiveRoute === 'assessment' && <p className="glass-panel mb-5 rounded-xl p-3 text-sm text-amber-200">Educator practice: this assessment belongs to your account and does not change your students’ records.</p>}
           {effectiveRoute === 'assessment' && (
             <AdaptiveAssessment
               initialSubjectId={assessmentOpts.subjectId}
@@ -82,9 +103,20 @@ function Shell() {
               onNavigate={handleNavigate}
             />
           )}
-          {effectiveRoute === 'stark' && <StarkDashboard />}
-          {effectiveRoute === 'loki' && <LokiDashboard onNavigate={handleNavigate} />}
-          {effectiveRoute === 'strange' && <StrangeDashboard onNavigate={handleNavigate} />}
+          {user.role === 'teacher' && ['stark','loki','strange'].includes(effectiveRoute) && (
+            <div className="glass-panel mb-5 rounded-2xl p-4">
+              <label className="block mb-2 text-sm font-semibold text-amber-200">View authorized learner intelligence</label>
+              <select disabled={rosterLoading} value={selectedStudent ?? ''} onChange={e => setSelectedStudent(e.target.value ? Number(e.target.value) : undefined)} className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-100">
+                <option value="">My educator practice (account-specific)</option>
+                {roster.map(student => <option key={student.id} value={student.id}>{student.name}</option>)}
+              </select>
+              <p className="mt-2 text-xs text-slate-400">{rosterLoading ? 'Loading assigned roster...' : selectedStudent !== undefined ? 'Read-only student insights. Student progress cannot be changed here.' : 'Your own practice state is separate from student records.'}</p>
+              {rosterError && <p role="alert" className="mt-1 text-xs text-rose-300">{rosterError}</p>}
+            </div>
+          )}
+          {effectiveRoute === 'stark' && <StarkDashboard key={selectedStudent ?? 'own'} studentId={user.role === 'teacher' ? selectedStudent : undefined} />}
+          {effectiveRoute === 'loki' && <LokiDashboard key={selectedStudent ?? 'own'} studentId={user.role === 'teacher' ? selectedStudent : undefined} onNavigate={handleNavigate} />}
+          {effectiveRoute === 'strange' && <StrangeDashboard key={selectedStudent ?? 'own'} studentId={user.role === 'teacher' ? selectedStudent : undefined} onNavigate={handleNavigate} />}
           {effectiveRoute === 'teacher' && <TeacherDashboard />}
           {effectiveRoute === 'analytics' && <AnalyticsPage />}
         </div>

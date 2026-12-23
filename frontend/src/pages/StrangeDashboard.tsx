@@ -14,19 +14,22 @@ import { EngineBadge, DifficultyBadge, MasteryBar, MetricCard, LearningStateBadg
 import type { PageRoute } from '../types'
 
 export function StrangeDashboard({
-  onNavigate,
+  onNavigate, studentId,
 }: {
+  studentId?: number
   onNavigate: (route: PageRoute, opts?: { conceptId?: number }) => void
 }) {
   const [data, setData] = useState<any>(null)
   const [benchmark, setBenchmark] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    api.strangeOverview().then(setData).finally(() => setLoading(false))
+    api.strangeOverview(studentId).then(setData).catch(err => setError(err.message)).finally(() => setLoading(false))
     api.benchmark().then(setBenchmark).catch(() => {})
   }, [])
 
+  if (error) return <div role="alert" className="glass-panel p-5 text-rose-300">{error}</div>
   if (loading || !data) {
     return <div className="h-64 animate-pulse rounded-2xl border border-amber-400/20 bg-slate-900/60" />
   }
@@ -111,12 +114,12 @@ export function StrangeDashboard({
             </div>
             <div className="flex items-center gap-2">
               <DifficultyBadge difficulty={next_best_question.question.difficulty} />
-              <button
+              {studentId === undefined && <button
                 onClick={() => onNavigate('assessment', { conceptId: next_best_question.question.concept_id })}
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:brightness-110"
               >
                 Answer Now <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              </button>}
             </div>
           </div>
 

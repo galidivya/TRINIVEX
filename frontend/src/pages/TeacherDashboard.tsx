@@ -49,6 +49,8 @@ export function TeacherDashboard() {
         </p>
       </div>
 
+      {students.length === 0 && <div className="glass-panel rounded-2xl p-4 text-sm text-amber-200">No learners have been assigned to your educator account yet. Ask your administrator to assign existing students. Educator Practice and your own engine views are still available.</div>}
+
       {/* KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard label="Active Students" value={summary.total_students} subtext="Authorized roster only" accent="blue" icon={Users} />

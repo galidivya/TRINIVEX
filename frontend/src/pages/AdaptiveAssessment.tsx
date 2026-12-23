@@ -37,7 +37,7 @@ interface Props {
 }
 
 export function AdaptiveAssessment({ initialSubjectId = null, initialConceptId = null, onNavigate }: Props) {
-  const { refreshUser } = useAuth()
+  const { refreshUser, user } = useAuth()
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [concepts, setConcepts] = useState<ConceptMastery[]>([])
   const [selectedSubject, setSelectedSubject] = useState<number | 'all'>(initialSubjectId || 'all')
@@ -140,6 +140,7 @@ export function AdaptiveAssessment({ initialSubjectId = null, initialConceptId =
         subject_id: subjId !== undefined ? subjId : selectedSubject === 'all' ? null : selectedSubject,
         concept_id: conceptId !== undefined ? conceptId : selectedTopic,
         target_questions: targetCount,
+        educator_practice: user?.role === 'teacher',
       }
       const res = await api.startAssessment(payload)
       applyDelivery(res)

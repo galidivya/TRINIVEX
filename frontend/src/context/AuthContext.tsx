@@ -6,7 +6,7 @@ interface AuthContextValue {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<User>
-  register: (payload: { name: string; email: string; password: string; role: 'student' | 'teacher'; grade_level?: string }) => Promise<User>
+  register: (payload: { name: string; email: string; password: string; role: 'student' | 'teacher'; grade_level?: string; educator_invite?: string }) => Promise<User>
   demoLogin: (role: 'student' | 'teacher') => Promise<User>
   completeOnboarding: (payload: { grade_level: string; learning_goal: string; preferred_difficulty: string }) => Promise<User>
   logout: () => Promise<void>
@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user as User
   }
 
-  const register = async (payload: { name: string; email: string; password: string; role: 'student' | 'teacher'; grade_level?: string }) => {
+  const register = async (payload: { name: string; email: string; password: string; role: 'student' | 'teacher'; grade_level?: string; educator_invite?: string }) => {
     const data = await api.register(payload)
     setToken(data.token)
     setUser(data.user)

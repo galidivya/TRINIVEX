@@ -19,8 +19,9 @@ import type { PageRoute } from '../types'
 const PURPLE_COLORS = ['#a855f7', '#c084fc', '#818cf8', '#f59e0b', '#38bdf8', '#ec4899']
 
 export function LokiDashboard({
-  onNavigate,
+  onNavigate, studentId,
 }: {
+  studentId?: number
   onNavigate: (route: PageRoute, opts?: { conceptId?: number }) => void
 }) {
   const [data, setData] = useState<any>(null)
@@ -29,7 +30,7 @@ export function LokiDashboard({
 
   const load = () => {
     setLoading(true)
-    api.lokiOverview().then(setData).finally(() => setLoading(false))
+    api.lokiOverview(studentId).then(setData).catch(err => setError(err.message)).finally(() => setLoading(false))
   }
 
   useEffect(() => {
@@ -38,10 +39,11 @@ export function LokiDashboard({
 
   const handleTargetedReview = async (m: any) => {
     setError('')
-    try { await api.startAssessment({concept_id:m.concept_id,detection_id:m.id,target_questions:6}); onNavigate('assessment') }
+    try { await api.startAssessment({concept_id:m.concept_id,detection_id:m.id,target_questions:6,educator_practice:true}); onNavigate('assessment') }
     catch (err: any) { setError(err.message || 'Complete guided practice first.') }
   }
 
+  if (error && !data) return <div role="alert" className="glass-panel p-5 text-rose-300">{error}</div>
   if (loading || !data) {
     return <div className="h-64 animate-pulse rounded-2xl border border-purple-400/20 bg-slate-900/60" />
   }
@@ -174,12 +176,12 @@ export function LokiDashboard({
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-                <button
+                {studentId === undefined && <button
                   onClick={() => m.resolved ? onNavigate('assessment', { conceptId: m.concept_id }) : handleTargetedReview(m)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/12 px-3 py-1.5 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/22"
                 >
                   <Target className="h-3.5 w-3.5" /> {m.resolved ? 'Drill Concept' : 'Targeted Review'}
-                </button>
+                </button>}
                 {!m.resolved && m.remediation_active ? (
                   <span className="text-[11px] text-purple-200">{m.remediation_reviewed ? 'Review confirmed' : 'Review required'} · {m.remediation_progress}/2 correct</span>
                 ) : !m.resolved ? (

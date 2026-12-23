@@ -99,7 +99,7 @@ export function AuthPage({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-6 pt-1 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-400" /> 120 Diagnostic MCQs</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-400" /> 142 Diagnostic MCQs</span>
             <span className="flex items-center gap-1.5"><GraduationCap className="h-4 w-4 text-sky-400" /> 5 Subjects · 20 Concepts</span>
             <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4 text-purple-400" /> 40 Misconception Rules</span>
           </div>
@@ -151,13 +151,14 @@ export function AuthPage({ onSuccess }: { onSuccess: () => void }) {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-slate-300">Role (educators are invited)</label>
+                      <label className="mb-1.5 block text-xs font-medium text-slate-300">Role</label>
                       <select
                         value={role}
                         onChange={(e) => setRole(e.target.value as 'student' | 'teacher')}
                         className="w-full rounded-xl border border-slate-700/80 bg-slate-950/75 px-3 py-2.5 text-sm text-white focus:border-sky-400/70 focus:outline-none"
                       >
                         <option value="student">Student</option>
+                        <option value="teacher">Educator</option>
                         
                       </select>
                     </div>
@@ -170,6 +171,7 @@ export function AuthPage({ onSuccess }: { onSuccess: () => void }) {
                       />
                     </div>
                   </div>
+
                 </>
               )}
 

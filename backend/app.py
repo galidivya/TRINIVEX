@@ -9,6 +9,7 @@ Integrates three independent intelligence engines:
 from __future__ import annotations
 
 import json
+import os
 import secrets
 from werkzeug.exceptions import Forbidden, BadRequest
 from datetime import datetime, timezone
@@ -645,8 +646,8 @@ def register():
     email = str(data.get("email", "")).strip().lower()
     password = str(data.get("password", ""))
     role = str(data.get("role", "student")).lower()
-    if role != "student":
-        return jsonify({"error":"Educator accounts are provisioned by an administrator."}),403
+    if role not in ("student", "teacher"):
+        return jsonify({"error": "Invalid account role."}), 400
     if email.endswith("@trinivex.ai"):
         return jsonify({"error":"This domain is reserved for demo accounts."}),400
 
@@ -673,8 +674,7 @@ def register():
             ),
         )
         uid = cur.lastrowid
-        if role == "student":
-            _ensure_student_mastery(conn, uid)
+        _ensure_student_mastery(conn, uid)
         token = _create_session_token(conn, uid)
         user_row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
         conn.commit()
@@ -694,8 +694,7 @@ def login():
         row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if not row or not check_password_hash(row["password_hash"], password):
             return jsonify({"error": "Invalid email or password."}), 401
-        if row["role"] == "student":
-            _ensure_student_mastery(conn, row["id"])
+        _ensure_student_mastery(conn, row["id"])
         token = _create_session_token(conn, row["id"])
         conn.commit()
         return jsonify({"token": token, "user": _user_dict(row)})
@@ -714,8 +713,7 @@ def demo_login():
         row = conn.execute("SELECT * FROM users WHERE email = ? AND is_demo=1", (email,)).fetchone()
         if not row:
             return jsonify({"error": "Demo account missing; run seed_data.py."}), 404
-        if row["role"] == "student":
-            _ensure_student_mastery(conn, row["id"])
+        _ensure_student_mastery(conn, row["id"])
         token = _create_session_token(conn, row["id"])
         conn.commit()
         return jsonify({"token": token, "user": _user_dict(row)})
@@ -1132,7 +1130,7 @@ def _resume_assessment(conn, assessment):
 
 
 @app.route("/api/assessment/active", methods=["GET"])
-@require_role("student")
+@require_auth
 def active_assessment():
     conn = get_db()
     try:
@@ -1163,10 +1161,12 @@ def _subject_resume_topic(conn, uid, sid, last=None):
 
 
 @app.route("/api/assessment/start", methods=["POST"])
-@require_role("student")
+@require_auth
 def start_assessment():
     uid = g.current_user["id"]
     data = request.get_json(silent=True) or {}
+    if g.current_user["role"] == "teacher" and data.get("educator_practice") is not True:
+        return jsonify({"error": "Use educator practice mode to start your own assessment."}), 403
     try:
         sid = int(data["subject_id"]) if data.get("subject_id") not in (None,"","all") else None
         cid = int(data["concept_id"]) if data.get("concept_id") not in (None,"") else None
@@ -1243,7 +1243,7 @@ def start_assessment():
 
 
 @app.route("/api/assessment/<int:assessment_id>/switch-concept", methods=["POST"])
-@require_role("student")
+@require_auth
 def switch_assessment_concept(assessment_id):
     uid=g.current_user["id"]
     try:
@@ -1278,7 +1278,7 @@ def switch_assessment_concept(assessment_id):
 
 
 @app.route("/api/assessment/<int:assessment_id>/review", methods=["POST"])
-@require_role("student")
+@require_auth
 def acknowledge_review(assessment_id):
     uid=g.current_user["id"]
     data=request.get_json(silent=True) or {}
@@ -1302,7 +1302,7 @@ def acknowledge_review(assessment_id):
 
 
 @app.route("/api/assessment/answer", methods=["POST"])
-@require_role("student")
+@require_auth
 def submit_answer():
     user_id = g.current_user["id"]
     data = request.get_json(force=True) or {}

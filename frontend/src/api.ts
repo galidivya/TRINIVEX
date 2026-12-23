@@ -38,7 +38,7 @@ export const api = {
   subjects: () => request<{ subjects: any[] }>('/api/subjects'),
   concepts: () => request<{ concepts: ConceptMastery[]; subject_progress: LearningSubjectProgress[] }>('/api/concepts'),
 
-  register: (payload: { name: string; email: string; password: string; role: string; grade_level?: string }) =>
+  register: (payload: { name: string; email: string; password: string; role: string; grade_level?: string; educator_invite?: string }) =>
     request<{ token: string; user: any }>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: { email: string; password: string }) =>
     request<{ token: string; user: any }>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
@@ -57,7 +57,7 @@ export const api = {
     request<any>(`/api/assessment/${assessmentId}/review`, {
       method: 'POST', body: JSON.stringify({ delivery_token: deliveryToken, reviewed: true }),
     }),
-  startAssessment: (payload: { subject_id?: number | null; concept_id?: number | null; target_questions?: number; detection_id?: number }) =>
+  startAssessment: (payload: { subject_id?: number | null; concept_id?: number | null; target_questions?: number; detection_id?: number; educator_practice?: boolean }) =>
     request<any>('/api/assessment/start', { method: 'POST', body: JSON.stringify(payload) }),
   submitAnswer: (payload: {
     assessment_id: number
